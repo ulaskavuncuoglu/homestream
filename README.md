@@ -7,6 +7,18 @@ Your own debrid for Stremio. A small server at home downloads the torrent, and y
 - A panel shows what is playing, whether it keeps up, what came in and went out, and your history.
 - Everything is set up in the panel: no config files.
 
+![The panel with nothing playing yet](docs/panel.jpg)
+
+![Settings, Storage](docs/settings.jpg)
+
+## How it works
+
+1. Stremio asks Homestream for a film's sources. Homestream gets them from Torrentio and returns them in Torrentio's order.
+2. You pick one. Stremio is sent to TorrServer on your server, which starts the torrent and downloads ahead of the player.
+3. The TV plays a plain video stream over your home network. It never touches the torrent.
+
+The server does the heavy work, so a modest TV or streaming stick plays 4K as long as the swarm is fast enough.
+
 ## Install
 
 On the machine that will be the server (Linux, macOS or Windows with Docker):
@@ -34,7 +46,7 @@ Stremio only installs addons from `https://` addresses. Pick one in the panel:
 - **Cloudflare Tunnel**: paste a tunnel token, and the server runs the tunnel itself. In the tunnel, add a public hostname with the service `http://localhost:7000`.
 - **Your own address**: if you already run a reverse proxy (Caddy, Nginx Proxy Manager, Traefik, Dokploy), point it at port 7000 and enter its address.
 
-The panel's **Test** button asks for the addon the way Stremio will and says which step fails.
+In Settings, Connection, **Save and test** asks for the addon the way Stremio will and says which step fails.
 
 The video itself always comes straight from the server over your home network (TorrServer on port 8090), never through a tunnel.
 
@@ -54,6 +66,33 @@ Change them with `APP_PORT`, `HTTPS_PORT` and `TS_PORT` in `.env`.
 - The addon lives at a secret path. Settings, Security makes a new one if it leaks.
 - TorrServer on port 8090 has no password, like most home media servers. Do not forward it to the internet.
 
+## When something goes wrong
+
+- **Stremio does not add the addon.** Open Settings, Connection and press Save and test. It names the step that fails. On the home network option, the phone or TV must be on the same network as the server.
+- **The film list shows, but the TV does not play.** The TV fetches the video from the server on port 8090. Check that the TV is on the same network and that no firewall on the server blocks 8090.
+- **It plays, then stops to buffer.** The panel shows whether the download keeps up with the film. Pick a smaller release, or raise Connections in Settings, Network. Releases with more seeders start faster.
+- **Something else.** Settings, System lists the last problems the server saw.
+
+## Back up, move or remove
+
+Settings and history live in the Docker volume `homestream_app-data`. To save a copy, run this in the install folder (`~/homestream`):
+
+```sh
+docker run --rm -v homestream_app-data:/data -v "$PWD":/backup alpine tar czf /backup/homestream-data.tgz -C /data .
+```
+
+Settings, History also downloads your history as a JSON file.
+
+To remove Homestream with its settings, history and buffer:
+
+```sh
+cd ~/homestream && docker compose down -v && cd && rm -rf ~/homestream
+```
+
+## Requirements
+
+A machine that stays on, with Docker, and free disk for the buffer: 20 GB covers a 4K film. Homestream itself is a small Node app. The image is built for amd64 and arm64.
+
 ## Development
 
 ```sh
@@ -64,6 +103,10 @@ docker compose up -d --build
 No packages: Node 22 and the standard library. The panel is plain HTML, CSS and JavaScript in `panel/`.
 
 Every push to `main` runs the tests and publishes `ghcr.io/ulaskavuncuoglu/homestream:edge`. A release tag such as `v0.2.0` publishes that version and `latest`, which is what installs pull (`.github/workflows/image.yml`). Raise `VERSION` in `server.js` before tagging.
+
+## Thanks
+
+Homestream stands on [TorrServer](https://github.com/YouROK/TorrServer), which does the downloading, [Torrentio](https://torrentio.strem.fun) for sources, and [Stremio](https://www.stremio.com). It is not affiliated with any of them. The home network certificate comes from [local-ip.medicmobile.org](https://local-ip.medicmobile.org).
 
 ## Legal
 
