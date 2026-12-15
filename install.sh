@@ -30,8 +30,15 @@ fi
 mkdir -p "$DIR"
 cd "$DIR"
 curl -fsSL "https://raw.githubusercontent.com/$REPO/main/compose.yaml" -o compose.yaml
+# First run only: take the default ports, or the next free one (macOS's AirPlay Receiver holds 7000).
+busy() {
+  if command -v ss >/dev/null 2>&1; then ss -ltnH "sport = :$1" | grep -q .
+  else lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; fi
+}
+free() { p="$1"; while busy "$p"; do p=$((p + 1)); done; printf '%s' "$p"; }
 if [ ! -f .env ]; then
-  printf 'HOST_IP=%s\nUPDATE_REPO=%s\nAPP_IMAGE=ghcr.io/%s:latest\n' "$IP" "$REPO" "$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')" > .env
+  printf 'HOST_IP=%s\nUPDATE_REPO=%s\nAPP_IMAGE=ghcr.io/%s:latest\nAPP_PORT=%s\nHTTPS_PORT=%s\nTS_PORT=%s\n' \
+    "$IP" "$REPO" "$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')" "$(free 7000)" "$(free 7443)" "$(free 8090)" > .env
 fi
 
 $SUDO docker compose pull
