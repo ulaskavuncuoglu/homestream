@@ -1,0 +1,35 @@
+# Homestream: TorrServer downloads, the app talks to Stremio and shows the panel.
+# Start with `docker compose up -d`, then open http://<this machine's address>:7000
+services:
+  torrserver:
+    image: ghcr.io/yourok/torrserver:MatriX.150
+    restart: unless-stopped
+    ports:
+      - "${TS_PORT:-8090}:8090" # the TV plays from here, home network only
+    environment:
+      TS_CONF_PATH: /opt/ts/config
+    volumes:
+      - torrserver-config:/opt/ts/config
+      - torrserver-cache:/opt/ts/cache # the buffer; its size is set in the panel
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/OWNER/homestream:latest}
+    build: .
+    restart: unless-stopped
+    depends_on: [torrserver]
+    ports:
+      - "${APP_PORT:-7000}:7000" # panel and addon
+      - "${HTTPS_PORT:-7443}:7443" # the addon over HTTPS on the home network
+    environment:
+      HOST_IP: ${HOST_IP:-} # this machine's home address; the install script fills it in
+      APP_PORT: ${APP_PORT:-7000}
+      HTTPS_PORT: ${HTTPS_PORT:-7443}
+      TS_PORT: ${TS_PORT:-8090}
+      UPDATE_REPO: ${UPDATE_REPO:-}
+    volumes:
+      - app-data:/data # settings, history, certificate
+
+volumes:
+  torrserver-config:
+  torrserver-cache:
+  app-data:
