@@ -51,7 +51,7 @@ Change them with `APP_PORT`, `HTTPS_PORT` and `TS_PORT` in `.env`.
 
 ## Security
 
-- The panel needs a password. It is open only from the home network and Tailscale unless you turn that off in Settings, Security.
+- The panel needs a password. It is open only from the home network and Tailscale unless you turn that off in Settings, Security. On Docker Desktop (macOS, Windows) the server cannot see where a visitor comes from, so there the password is the only lock: do not forward the panel's port to the internet.
 - The addon lives at a secret path. Settings, Security makes a new one if it leaks.
 - TorrServer on port 8090 has no password, like most home media servers. Do not forward it to the internet.
 

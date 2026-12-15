@@ -80,7 +80,9 @@ const same = (a, b) => typeof a === 'string' && a.length === b.length && timingS
 
 // Straight from the home network or Tailscale, not through the tunnel or someone's proxy.
 const PROXY = ['cf-connecting-ip', 'cf-ray', 'x-forwarded-for', 'forwarded', 'x-real-ip'];
-const fromHome = (req) => S.isPrivate(req.socket.remoteAddress) && !PROXY.some((h) => req.headers[h]);
+// Docker Desktop (macOS, Windows) hides the caller's address behind its own, so there every direct caller counts as home.
+let hiddenCallers = false;
+const fromHome = (req) => (hiddenCallers || S.isPrivate(req.socket.remoteAddress)) && !PROXY.some((h) => req.headers[h]);
 const clientIp = (req) => req.headers['cf-connecting-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
 const secure = (req) => !!req.socket.encrypted || req.headers['x-forwarded-proto'] === 'https';
 
@@ -415,6 +417,9 @@ async function main() {
   env.DATA_DIR ||= path.join(__dirname, 'data');
   const ports = { app: Number(env.APP_PORT) || 7000, https: Number(env.HTTPS_PORT) || 7443, ts: Number(env.TS_PORT) || 8090 };
   const tsUrl = env.TS_URL || 'http://torrserver:8090'; // inside Docker; the TV gets the home address instead
+  // host.docker.internal only resolves inside Docker Desktop.
+  hiddenCallers = await require('node:dns').promises.lookup('host.docker.internal').then(() => true, () => false);
+  if (hiddenCallers) console.log('Docker Desktop: callers\' addresses are hidden, so the panel cannot tell home from away');
   const file = path.join(env.DATA_DIR, 'config.json');
   const cfg = await S.loadConfig(file);
   if (!cfg.host && S.isIPv4(env.HOST_IP)) cfg.host = env.HOST_IP; // the install script finds it on the machine
