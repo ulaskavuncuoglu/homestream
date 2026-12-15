@@ -802,13 +802,6 @@ function gate(kind, ...nodes) {
   col.querySelector('input:not([readonly])')?.focus();
   return col;
 }
-function iconButton(name, label) {
-  const b = el('button', 'qnav__b');
-  b.type = 'button';
-  b.setAttribute('aria-label', label);
-  b.append(icon(name, 14));
-  return b;
-}
 function shake(n) {
   if (calm()) return;
   n.animate([{ transform: 'none' }, { transform: 'translateX(-6px)', offset: 0.2 }, { transform: 'translateX(5px)', offset: 0.5 }, { transform: 'translateX(-2px)', offset: 0.8 }, { transform: 'none' }], { duration: 320, easing: EASE });
@@ -1034,12 +1027,10 @@ function setup(start) {
   card.append(inner);
   const msg = el('p', 'qcard__msg');
   msg.setAttribute('role', 'alert');
-  const prev = iconButton('back', 'Previous question');
-  const next = iconButton('fwd', 'Next question');
-  const count = el('span', 'qnav__n num');
-  const setCount = reels(count);
-  const nav = el('div', 'qnav');
-  nav.append(prev, count, next);
+  // Where you are, quietly; going back to an answer is a click on its row above.
+  const nav = el('span', 'qnav num');
+  nav.setAttribute('aria-hidden', 'true');
+  const setCount = reels(nav);
   const skip = button('Skip', '');
   const go = faced('btn btn--primary', [['idle', 'Continue'], ['busy', 'Saving', spinner], ['test', 'Testing', spinner], ['anyway', 'Continue anyway']]);
   const foot = el('div', 'qcard__foot');
@@ -1104,9 +1095,7 @@ function setup(start) {
     msg.textContent = '';
     skip.classList.toggle('gone', !q.skip);
     go.face('idle');
-    setCount(`${n + 1}/${ASK.length}`);
-    prev.disabled = n < 2; // the password is set once, from here it changes in Settings
-    next.disabled = !(n + 1 < ASK.length && done[ASK[n + 1][0]]);
+    setCount(`${n + 1} of ${ASK.length}`);
     live.textContent = `Question ${n + 1} of ${ASK.length}: ${ASK[n][2]}`;
     swap([el('h2', 'qcard__t', ASK[n][2]), el('p', 'qcard__p', q.text), el('div', 'qcard__c'), msg, foot]);
     inner.querySelector('.qcard__c').append(...q.nodes);
@@ -1133,8 +1122,6 @@ function setup(start) {
   }
   go.onclick = () => answer(() => q.run());
   skip.onclick = () => q.skip && answer(() => q.skip());
-  prev.onclick = () => show(at - 1);
-  next.onclick = () => show(at + 1);
 
   // The last card: an offer to install, with how sure it is that Stremio can reach it.
   function finale() {

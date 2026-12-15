@@ -123,7 +123,7 @@ async function applyTorrServer(url, cfg) {
     TorrentDisconnectTimeout: 120,
   };
   if (Object.keys(want).every((k) => JSON.stringify(want[k]) === JSON.stringify(cur[k]))) return false;
-  await ts(url, 'settings', { action: 'set', sets: want });
+  await ts(url, 'settings', { action: 'set', sets: want }, 30000); // takes about 4 s, longer on a small machine
   return true;
 }
 

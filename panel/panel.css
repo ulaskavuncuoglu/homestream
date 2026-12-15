@@ -140,11 +140,11 @@ a{color:inherit;text-decoration:none}
 .chart .cross{stroke:var(--line-strong)}
 
 /* Digits that roll only when they change */
-.reels{display:inline-flex;font-variant-numeric:tabular-nums}
+.reels{display:inline-flex;white-space:pre;font-variant-numeric:tabular-nums}
 .reel{display:inline-block;height:1em;overflow:hidden;line-height:1}
 .reel>span{display:flex;flex-direction:column;transition:transform .6s var(--ease-out)}
 .reel>span>span{height:1em}
-.ahead__n .reels,.rate .reels{line-height:1;vertical-align:baseline}
+.ahead__n .reels,.rate .reels,.qnav .reels{line-height:1;vertical-align:baseline}
 
 /* Totals and problems */
 .usage__n{margin-top:4px;font-size:36px;font-weight:500;line-height:42px;letter-spacing:-.028em}
@@ -420,12 +420,7 @@ html:has([data-gate]),[data-gate]{background:var(--x-page)}
 .qcard__msg:empty{display:none}
 .qcard__foot{display:flex;align-items:center;gap:8px;margin-top:14px}
 .qcard__meta{margin-right:auto;color:var(--x-3);font-size:12.5px}
-.qnav{display:flex;align-items:center;gap:2px;margin-right:auto;color:var(--x-3);font-size:12.5px}
-.qnav__b{display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:none;color:var(--x-3);cursor:pointer;transition:background-color .15s,color .15s}
-.qnav__b:hover:not(:disabled){background:var(--x-key);color:var(--x-ink)}
-.qnav__b:disabled{opacity:.35;cursor:default}
-.qnav__b:focus-visible{outline:2px solid var(--x-blue);outline-offset:0}
-.qnav__n{display:inline-flex;justify-content:center;min-width:26px}
+.qnav{margin-right:auto;color:var(--x-3);font-size:12.5px}
 
 /* Options: radio rows; a picked one unfolds its fields */
 .opts{display:grid;gap:1px;margin:0 -6px}

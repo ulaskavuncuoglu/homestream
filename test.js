@@ -256,6 +256,7 @@ assert.ok(S.checkPassword('correct horse', pw) && !S.checkPassword('wrong', pw) 
   assert.strictEqual(cfg.access.token, tok);
   assert.strictEqual((await put('storage', { gb: 0, removeOnClose: true })).status, 400);
   assert.strictEqual((await put('storage', { gb: 3, removeOnClose: false })).status, 200);
+  await new Promise((r) => setTimeout(r, 50)); // TorrServer gets the settings after the panel's answer
   assert.strictEqual(tsSettings.CacheSize, 3 * 1024 ** 3);
   assert.strictEqual((await put('network', { connections: 5, down: 0, up: 0, share: true })).status, 400);
   assert.strictEqual((await put('sources', { torrentio: 'https://torrentio.strem.fun/realdebrid=K|sort=size/manifest.json' })).status, 200);

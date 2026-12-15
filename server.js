@@ -207,12 +207,17 @@ function createApp({ env, cfg, file, watcher, tunnel, ports, tsUrl, certInfo, up
         cfg.network = { connections: int(v.connections, 10, 1000, 'Connections'), down: int(v.down, 0, 10000, 'The download limit'), up: int(v.up, 0, 10000, 'The upload limit'), share: !!v.share };
       }
       try {
-        await applyTs();
+        await S.ts(tsUrl, 'settings', { action: 'get' }); // answers at once if TorrServer is up
       } catch (e) {
         Object.assign(cfg, prev);
-        throw Object.assign(new Error(`TorrServer did not take the settings (${e.message}).`), { code: 502 });
+        throw Object.assign(new Error(`TorrServer did not answer (${e.message}).`), { code: 502 });
       }
       await save();
+      // TorrServer restarts its client on every change (about 4 s), so the panel does not wait for it.
+      applyTs().catch((e) => {
+        console.error('TorrServer settings:', e.message);
+        watcher.problem('TorrServer did not take the new settings');
+      });
     } else if (section === 'devices') {
       const out = {};
       for (const [ip, name] of Object.entries(v.devices || {})) {
