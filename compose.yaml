@@ -13,7 +13,7 @@ services:
       - torrserver-cache:/opt/ts/cache # the buffer; its size is set in the panel
 
   app:
-    image: ${APP_IMAGE:-ghcr.io/OWNER/homestream:latest}
+    image: ${APP_IMAGE:-ghcr.io/ulaskavuncuoglu/homestream:latest}
     build: .
     restart: unless-stopped
     depends_on: [torrserver]

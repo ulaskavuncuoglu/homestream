@@ -12,7 +12,7 @@ Your own debrid for Stremio. A small server at home downloads the torrent, and y
 On the machine that will be the server (Linux, macOS or Windows with Docker):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/OWNER/homestream/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ulaskavuncuoglu/homestream/main/install.sh | sh
 ```
 
 The script installs Docker if it is missing (Linux), starts everything and prints the panel's address, such as `http://192.168.1.50:7000`. Open it, and the panel walks you through five steps:
@@ -64,7 +64,7 @@ docker compose up -d --build
 
 No packages: Node 22 and the standard library. The panel is plain HTML, CSS and JavaScript in `panel/`.
 
-Every push to `main` runs the tests and publishes the image to `ghcr.io/OWNER/homestream` (`.github/workflows/image.yml`). Make that package public once in GitHub, Packages, so installs can pull it.
+Every push to `main` runs the tests and publishes the image to `ghcr.io/ulaskavuncuoglu/homestream` (`.github/workflows/image.yml`). Make that package public once in GitHub, Packages, so installs can pull it.
 
 ## License
 

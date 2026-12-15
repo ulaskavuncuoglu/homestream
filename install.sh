@@ -1,9 +1,9 @@
 #!/bin/sh
-# Installs or updates Homestream: curl -fsSL https://raw.githubusercontent.com/OWNER/homestream/main/install.sh | sh
+# Installs or updates Homestream: curl -fsSL https://raw.githubusercontent.com/ulaskavuncuoglu/homestream/main/install.sh | sh
 # Run it again to update. Settings and history stay.
 set -eu
 
-REPO="${HOMESTREAM_REPO:-OWNER/homestream}"
+REPO="${HOMESTREAM_REPO:-ulaskavuncuoglu/homestream}"
 DIR="${HOMESTREAM_DIR:-$HOME/homestream}"
 say() { printf '%s\n' "$*"; }
 
