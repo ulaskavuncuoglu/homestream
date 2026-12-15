@@ -15,15 +15,14 @@ On the machine that will be the server (Linux, macOS or Windows with Docker):
 curl -fsSL https://raw.githubusercontent.com/ulaskavuncuoglu/homestream/main/install.sh | sh
 ```
 
-The script installs Docker if it is missing (Linux), starts everything and prints the panel's address, such as `http://192.168.1.50:7000`. Open it, and the panel walks you through five steps:
+The script installs Docker if it is missing (Linux), starts everything and prints the panel's address, such as `http://192.168.1.50:7000`. Open it, and the panel asks four questions, then installs the addon in Stremio:
 
 1. A password for the panel.
 2. Torrentio settings (optional): languages, qualities.
 3. How much disk the buffer may use.
 4. How Stremio reaches the server (below).
-5. Install in Stremio.
 
-Run the same command again to update. Settings and history stay.
+Run the same command again to update to the latest release. Settings and history stay. The panel shows when a new release is out, in Settings, System.
 
 Without the script: download `compose.yaml`, set `HOST_IP` to the server's home address in a `.env` file next to it, and run `docker compose up -d`.
 
@@ -64,7 +63,11 @@ docker compose up -d --build
 
 No packages: Node 22 and the standard library. The panel is plain HTML, CSS and JavaScript in `panel/`.
 
-Every push to `main` runs the tests and publishes the image to `ghcr.io/ulaskavuncuoglu/homestream` (`.github/workflows/image.yml`). Make that package public once in GitHub, Packages, so installs can pull it.
+Every push to `main` runs the tests and publishes `ghcr.io/ulaskavuncuoglu/homestream:edge`. A release tag such as `v0.2.0` publishes that version and `latest`, which is what installs pull (`.github/workflows/image.yml`). Raise `VERSION` in `server.js` before tagging.
+
+## Legal
+
+Homestream does not host, index or link to any content. It plays what the addons you choose return. You are responsible for what you stream and for following the law where you live.
 
 ## License
 

@@ -118,7 +118,7 @@ assert.ok(S.checkPassword('correct horse', pw) && !S.checkPassword('wrong', pw) 
 
   // ---------- the watcher ----------
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hs-'));
-  const live = { devices: {}, timezone: 'Europe/Istanbul', history: { keepDays: 0 } };
+  const live = { devices: {}, timezone: 'Europe/Berlin', history: { keepDays: 0 } };
   const make = () => createWatcher({ tsUrl, torrentio: 'http://127.0.0.1:1', dataDir, settings: () => live, log: { error() {} } });
   const realNow = Date.now;
   let clock = realNow();
@@ -238,11 +238,11 @@ assert.ok(S.checkPassword('correct horse', pw) && !S.checkPassword('wrong', pw) 
   assert.strictEqual((await call('/api/setup', { body: { password: 'long enough' }, headers: tunnel })).status, 404); // the first visit only from home
   assert.strictEqual((await call('/api/setup', { body: { password: 'short' } })).status, 400);
   assert.strictEqual((await call('/api/setup', { body: { password: 'long enough' }, headers: { origin: 'https://evil.test' } })).status, 403);
-  assert.strictEqual((await call('/api/setup', { body: { password: 'long enough', timezone: 'Europe/Istanbul' } })).status, 200);
+  assert.strictEqual((await call('/api/setup', { body: { password: 'long enough', timezone: 'Europe/Berlin' } })).status, 200);
   assert.ok(jar.startsWith('session='));
   assert.strictEqual((await call('/api/setup', { body: { password: 'another one' } })).status, 409); // once only
   assert.strictEqual((await call('/api/state')).status, 200);
-  assert.strictEqual(cfg.timezone, 'Europe/Istanbul');
+  assert.strictEqual(cfg.timezone, 'Europe/Berlin');
 
   // settings: each section checks what it gets
   const put = (section, values) => call('/api/settings', { body: { section, values } });
